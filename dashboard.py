@@ -77,8 +77,8 @@ REJECTION_STAGES = [
 STAGE_RANK = {s: i for i, s in enumerate(FUNNEL_STAGES)}
 PROGRESS_TO_RANK = {
     **STAGE_RANK,
-    "Finish": 5,     
-    "FU 1": 0, "FU 2": 0, "FU 3": 0, "Ghosting": 0, 
+    "Finish": 5,
+    "FU 1": 0, "FU 2": 0, "FU 3": 0, "Ghosting": 0,
 }
 REJECTION_TO_RANK = {
     "Rejection Screening CV": 0,
@@ -853,7 +853,7 @@ def load_all() -> dict:
     tc_base = tc_base.merge(company[["id_company", "company_name"]], on="id_company", how="left")
     tc_base["tahun_tc"] = tc_base["send_date"].dt.year
 
-   
+
     decided = tracking_student["rejection"].isin(["Placement"] + REJECTION_STAGES)
     resp = (
         tracking_student.assign(responded=(tracking_student["stage_reached"] >= 1) | decided)
@@ -881,7 +881,7 @@ def load_all() -> dict:
     else:
         student_all["masuk_dt"] = pd.NaT
 
-  
+
     med_sem_global = tracking_student["internship_semester"].median()
     if pd.isna(med_sem_global):
         med_sem_global = 5
@@ -1114,7 +1114,7 @@ def page_header(title: str, key: str = None, with_prodi: bool = True, with_ref_d
     """Judul halaman + tombol Filter, plus animasi transisi per halaman."""
     slug = "".join(ch for ch in (key or title).lower() if ch.isalnum())
 
- 
+
     st.markdown(
         "<style>"
         f"@keyframes sweep_{slug} {{ from {{ opacity: 0; transform: translateX(80px); }} "
@@ -1218,7 +1218,7 @@ def page_overview():
         (f"{total_placement_all:,}", "Placement", True),
     ])
 
-   
+
     vol_by_year = m.groupby("tahun_update")["id_tracking_student"].nunique()
     vol_by_year = vol_by_year[vol_by_year.index.notna()]
     tahun_penuh = sorted(int(y) for y in vol_by_year.index if vol_by_year[y] >= 0.4 * vol_by_year.max())
@@ -1236,7 +1236,7 @@ def page_overview():
     delta_kand = _yoy(kand_by_year)
     delta_lbl = f"vs {yoy_pair[0]}" if yoy_pair else "vs tahun lalu"
 
-   
+
     kpi_row([
         {"value": f"{mhs_placed_unik:,}", "label": "Mahasiswa Dapat Penempatan", "highlight": True,
          "sub": f"{pct_orang_placed:.0f}% dari mahasiswa dikirim (orang)",
@@ -1251,7 +1251,7 @@ def page_overview():
          "help": "Placement dibagi slot diminta, seberapa banyak kursi yang terisi."},
     ])
 
-   
+
     top_reject = m[m["rejection"].isin(REJECTION_STAGES)]["rejection"].value_counts()
     top_reject_name = top_reject.index[0].replace("Rejection ", "") if len(top_reject) else "-"
     catatan_analis([
@@ -1263,7 +1263,7 @@ def page_overview():
         f"kandidat dikirim untuk satu posisi), namun masih ada <b>{n_request_belum:,}</b> permintaan yang belum terpenuhi.",
     ])
 
-  
+
     kpi_mini_row([
         {"value": f"{total_dikirim_individu:,}", "label": "Kandidat Dikirim (Proses)",
          "help": "Jumlah proses seleksi (lamaran). Satu mahasiswa bisa dikirim ke beberapa perusahaan."},
@@ -1278,7 +1278,7 @@ def page_overview():
     col_kiri, col_kanan = st.columns([2, 1])
     with col_kiri:
         with st.container(border=True):
-            section("Tren Placement & Success Rate per Bulan", "Batang = jumlah placement. Garis = success rate (%).")
+            section("Tren Placement & Success Rate per Bulan")
             dec = m[m["rejection"].isin(["Placement"] + REJECTION_STAGES)].copy()
             dec["bulan"] = dec["last_update"].dt.to_period("M")
             per_bulan = dec.groupby("bulan").agg(
@@ -1319,7 +1319,7 @@ def page_overview():
     )
     with col_kanan:
         with st.container(border=True):
-            section("Status Akhir Kandidat", "Komposisi hasil akhir seluruh proses seleksi.")
+            section("Status Akhir Kandidat")
             status_counts = status_map.value_counts().reset_index()
             status_counts.columns = ["status", "jumlah"]
             fig_donut = px.pie(
@@ -1333,9 +1333,9 @@ def page_overview():
             fig_donut.update_traces(textinfo="percent", textfont_size=11)
             show_chart(fig_donut, height=310)
 
-  
+
     with st.expander("Detail perjalanan kandidat", expanded=False):
-        section("Perjalanan Kandidat: dari Dikirim sampai Placement", "Berapa kandidat gugur di tiap titik hingga tersisa placement.")
+        section("Perjalanan Kandidat: dari Dikirim sampai Placement")
         wf_vals = {
             "Rej. Screening CV": -int((m["rejection"] == "Rejection Screening CV").sum()),
             "Rej. Study Case": -int((m["rejection"] == "Rejection Study Case").sum()),
@@ -1358,8 +1358,8 @@ def page_overview():
         ))
         show_chart(fig_wf, height=290)
 
-    with st.expander("Alur bidang studi \u2192 jenis penempatan \u2192 hasil akhir", expanded=False):
-        section("Alur Kandidat: Bidang Studi \u2192 Jenis Penempatan \u2192 Hasil Akhir")
+    with st.expander("Alur bidang studi → jenis penempatan → hasil akhir", expanded=False):
+        section("Alur Kandidat: Bidang Studi → Jenis Penempatan → Hasil Akhir")
         sk = m.copy()
         sk["hasil"] = status_map.values
         prodi_col_m = "program_studi" if "program_studi" in sk.columns else None
@@ -1448,7 +1448,7 @@ def page_funnel():
     col_kiri, col_kanan = st.columns(2)
     with col_kiri:
         with st.container(border=True):
-            section("Funnel Seleksi Kandidat", "Jumlah & persentase kandidat yang bertahan di tiap tahap.")
+            section("Funnel Seleksi Kandidat")
             funnel_counts = [int((m["stage_reached"] >= i).sum()) for i in range(len(FUNNEL_STAGES))]
             fig_funnel = go.Figure(go.Funnel(
                 y=FUNNEL_STAGES, x=funnel_counts,
@@ -1459,7 +1459,7 @@ def page_funnel():
 
     with col_kanan:
         with st.container(border=True):
-            section("Sebaran Penolakan per Tahap Seleksi", "Di tahap mana penolakan paling banyak terjadi.")
+            section("Sebaran Penolakan per Tahap Seleksi")
             rej = m[m["rejection"].isin(REJECTION_STAGES)]["rejection"].value_counts().reindex(REJECTION_STAGES).fillna(0).reset_index()
             rej.columns = ["tahap_rejection", "jumlah"]
             fig_rej = px.bar(rej, x="jumlah", y="tahap_rejection", orientation="h",
@@ -1479,7 +1479,7 @@ def page_funnel():
                 f"Ghosting: <b>{n_ghosting:,} batch</b> ({ghosting_rate:.1f}%).", kind="warning")
 
     with st.container(border=True):
-        section("Volume Aktivitas Seleksi per Bulan dan Tahap", "Makin gelap = makin banyak aktivitas di bulan dan tahap itu.")
+        section("Volume Aktivitas Seleksi per Bulan dan Tahap")
         hm = m.dropna(subset=["last_update"]).copy()
         urutan_tahap = FUNNEL_STAGES + ["FU 1", "FU 2", "FU 3", "Ghosting", "Rejected", "Finish"]
         hm = hm[hm["progress_student"].isin(urutan_tahap)]
@@ -1584,7 +1584,7 @@ def page_mitra():
     col1, col2 = st.columns(2)
     with col1:
         with st.container(border=True):
-            section("Top 10 Acceptance Rate Perusahaan", "Persentase kandidat yang diterima (min. 3 kandidat).")
+            section("Top 10 Acceptance Rate Perusahaan")
             perf = m.groupby(COMPANY_NAME_COL).agg(
                 total=("id_tracking_student", "count"),
                 placement=("rejection", lambda x: (x == "Placement").sum()),
@@ -1679,7 +1679,7 @@ def compute_mitra_segments() -> pd.DataFrame:
     ).reset_index()
     g["recency_hari"] = (ref - g["last_req"]).dt.days
 
-   
+
     if "id_company" in master.columns:
         resp = master.groupby("id_company").agg(
             total_proses=("id_tracking_student", "count"),
@@ -1738,8 +1738,7 @@ def page_segmentasi():
     col1, col2 = st.columns([2, 1])
     with col1:
         with st.container(border=True):
-            section("Peta Mitra: Seberapa Sering vs Seberapa Baru Minta Talent",
-                    "Makin ke atas = permintaan makin baru. Makin ke kanan = makin sering minta. Ukuran titik = total kebutuhan.")
+            section("Peta Mitra: Seberapa Sering vs Seberapa Baru Minta Talent")
             plot = seg.copy()
             fig_seg = px.scatter(
                 plot, x="frekuensi", y="recency_hari", size="volume", color="segmen",
@@ -1766,14 +1765,14 @@ def page_segmentasi():
     catatan_analis([
     f"<b>{n_andalan:,} Mitra Utama</b> merupakan mitra dengan tingkat interaksi tertinggi dan aktif. "
     "Disarankan untuk memprioritaskan pemenuhan kebutuhan talent dan menjaga kemitraan secara berkelanjutan.",
-    
+
     f"<b>{n_pasif:,} Mitra Inaktif</b> sebelumnya aktif namun sudah lama tidak mengajukan permintaan talent. "
     "Dapat dilakukan pendekatan ulang (*re-engagement*) untuk menjajaki peluang kerja sama baru.",
-    
+
     f"<b>{n_bermasalah:,} Mitra Perlu Perhatian</b> memiliki tingkat pembatalan/tanpa kepastian &ge; 20%"
     + (f", tertinggi pada <b>{top_ghost['company_name']}</b> ({top_ghost['ghosting_rate']:.0f}%)." if top_ghost is not None else ".")
     + " Diperlukan prosedur tindak lanjut (*follow-up*) dan konfirmasi yang lebih tegas.",
-    
+
     "Kategorisasi mitra disusun berdasarkan frekuensi, pemutakhiran waktu permintaan talent, serta total volume kebutuhan.",
 ])
 
@@ -1795,7 +1794,7 @@ def page_segmentasi():
                            "segmentasi_mitra.csv", "text/csv", icon=":material/download:")
 
 
-# TAB 4 - KESIAPAN 
+# TAB 4 - KESIAPAN
 
 @st.cache_data(show_spinner=False)
 def compute_prodi_profile() -> pd.DataFrame:
@@ -1818,7 +1817,7 @@ def compute_prodi_profile() -> pd.DataFrame:
     )
     succ["success"] = np.where(succ["total"] > 0, succ["plc"] / succ["total"] * 100, 0)
 
-   
+
     prodi_ss = ss["program_studi"] if "program_studi" in ss.columns else ss["nim"].map(
         sa.set_index("nim")["program_studi"])
     ipk = ss.assign(_p=prodi_ss).groupby("_p")["ipk"].mean().rename("ipk")
@@ -1846,7 +1845,7 @@ def compute_skill_gap() -> pd.DataFrame:
     desc = talent_request["deskripsi_requirement"].dropna().astype(str)
     rows = []
     for tool, sup in supply.items():
-      
+
         pat = r"\b" + _re.escape(tool) + r"\b"
         dem = int(desc.str.contains(pat, case=False, regex=True).sum())
         rows.append({"tool": tool, "dikuasai": int(sup), "diminta": dem})
@@ -1885,7 +1884,7 @@ def page_kesiapan():
          "help": "Mahasiswa yang sudah memenuhi semua syarat tapi belum pernah dikirim sama sekali. Prioritas dicarikan penempatan."},
     ])
 
-   
+
     kpi_mini_row([
         {"value": f"{(cv_norm.isin(VAL_ADA).mean() * 100):.0f}%", "label": "Punya CV",
          "help": "Persentase mahasiswa terdaftar yang sudah punya CV."},
@@ -1896,7 +1895,7 @@ def page_kesiapan():
     col1, col2 = st.columns(2)
     with col1:
         with st.container(border=True):
-            section("Mahasiswa Siap vs Kebutuhan Perusahaan (per waktu)", "Hijau = perkiraan mahasiswa siap magang. Oranye = kebutuhan perusahaan.")
+            section("Mahasiswa Siap vs Kebutuhan Perusahaan (per waktu)")
             col_prodi, col_gran = st.columns([3, 2])
             prodi_pilih = col_prodi.selectbox(
                 "Fokus jurusan / bidang studi",
@@ -1911,13 +1910,13 @@ def page_kesiapan():
 
             sup_view = student_all[student_all["siap_dt"].notna()]
             if prodi_pilih != "Semua bidang":
-             
+
                 p_norm = prodi_pilih.strip().lower()
                 dm_view = DATA["demand_monthly"]
                 dm_view = dm_view[dm_view["bidang_norm"] == p_norm]
                 sup_view = sup_view[norm_text(sup_view["program_studi"]) == p_norm]
             else:
-               
+
                 dm_view = DATA["demand_monthly_total"]
 
             d_series = dm_view.groupby(dm_view["bulan"].dt.to_period(freq))["headcount"].sum()
@@ -1952,19 +1951,18 @@ def page_kesiapan():
                 show_chart(fig_ts, height=280)
     with col2:
         with st.container(border=True):
-            section("Dari Mana Mahasiswa Siap: Ketersediaan & Status", "Kolom 'Available' = tersedia untuk dikirim (kolam calon 'Siap Kirim'). Warna = status keaktifan.")
+            section("Ketersediaan Mahasiswa Berdasarkan Status")
             elig_ct = ss.groupby(["ketersediaan", "status"]).size().reset_index(name="jumlah")
             fig_elig = px.bar(elig_ct, x="ketersediaan", y="jumlah", color="status",
                               color_discrete_sequence=PALETTE_SEQUENTIAL)
             fig_elig.update_layout(xaxis_title=None, yaxis_title=None, legend_title=None)
             show_chart(fig_elig, height=352)
 
- 
+
     col_r, col_s = st.columns(2)
     with col_r:
         with st.container(border=True):
-            section("Profil Program Studi (5 Aspek)",
-                    "Lima aspek dibandingkan antar prodi pada skala setara. Pilih prodi untuk dibandingkan.")
+            section("Profil Program Studi (5 Aspek)")
             prof = compute_prodi_profile()
             dims = ["demand", "supply", "success", "ipk", "kesiapan"]
             dim_label = {"demand": "Kebutuhan", "supply": "Pasokan", "success": "Success Rate",
@@ -2032,7 +2030,7 @@ def page_kesiapan():
     with st.expander("Gap total per bidang, distribusi IPK dan semester", icon=":material/bar_chart:"):
         st.caption("Kebutuhan = total kursi posisi yang menerima bidang ini. Satu posisi bisa menerima "
                    "beberapa bidang, jadi angka antar-bidang tidak untuk dijumlahkan. Pasokan = mahasiswa terdaftar.")
-       
+
         dm_tot = talent_request[["bidang_studi_dibutuhkan", "headcount"]].dropna(subset=["bidang_studi_dibutuhkan"]).copy()
         dm_tot["bidang_studi"] = dm_tot["bidang_studi_dibutuhkan"].str.split(",")
         dm_tot = dm_tot.explode("bidang_studi")
@@ -2071,7 +2069,7 @@ def page_kesiapan():
             st.dataframe(eligible_nganggur[cols_show], width="stretch", hide_index=True, height=320)
 
 
-# TAB 5 - MATCHING TALENT 
+# TAB 5 - MATCHING TALENT
 def page_matching():
     page_header("Matching Talent",
                 subtitle="Zona pencocokan: pasokan mahasiswa bertemu permintaan perusahaan.")
@@ -2096,9 +2094,7 @@ def page_matching():
 
 
     with st.container(border=True):
-        section("Kecocokan Lokasi: Mahasiswa Siap vs Slot WFO/Hybrid per Kota",
-                "Mahasiswa Siap = mahasiswa aktif dan tersedia per kota domisili. "
-                "Slot WFO/Hybrid = kebutuhan posisi WFO/Hybrid per kota perusahaan.")
+        section("Kecocokan Lokasi: Mahasiswa Siap vs Slot WFO/Hybrid per Kota")
         ss_loc = status_student.copy()
         ready_mask = (norm_text(ss_loc["status"]).isin(VAL_STATUS_AKTIF)
                       & norm_text(ss_loc["ketersediaan"]).isin(VAL_TERSEDIA))
@@ -2137,7 +2133,7 @@ def page_matching():
     ])
 
     with st.container(border=True):
-        section("Kandidat Cocok per Talent Request", "Mahasiswa siap yang memenuhi kriteria (prodi, semester, kelayakan) tiap posisi.")
+        section("Kandidat Cocok per Talent Request")
 
         colp1, colp2 = st.columns(2)
         comp_counts = match_summary.groupby("company_name").size()
@@ -2258,7 +2254,7 @@ def page_laporan():
     m = scope_master(tahun_f, prodi_f, jenis_f)
 
     with st.container(border=True):
-        section("Rekapitulasi Placement per Periode", "Dikelompokkan per program studi, perusahaan, atau jenis penempatan.")
+        section("Rekapitulasi Placement per Periode")
         dim_options = {
             "Program Studi": "program_studi",
             "Perusahaan": COMPANY_NAME_COL,
@@ -2319,7 +2315,7 @@ def page_laporan():
         rentang_txt = (f"{sync_min.strftime('%b %Y')} sampai {ref_quality.strftime('%b %Y')}"
                        if pd.notna(sync_min) and pd.notna(ref_quality) else "-")
         section("Status Pembaruan Data Mahasiswa",
-                f"Halaman ini menampilkan log pembaruan data kesiapan mahasiswa."
+                f"Halaman ini menampilkan log pembaruan data kesiapan mahasiswa. "
                 f"Semua angka memakai data sampai {ref_txt}.")
         age_days = (ref_quality - status_student["sync_date"]).dt.days if "sync_date" in status_student.columns else pd.Series(dtype=float)
         n_fresh = int((age_days <= FRESH_DAYS).sum()) if age_days.notna().any() else 0
